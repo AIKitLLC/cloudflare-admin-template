@@ -17,9 +17,9 @@ Next.js 16 runs Turbopack for `next build` unless `--webpack` is passed. Payload
 
 ## Preview props
 
-Webpack gets OpenNext through the compile. The Worker still threw `Unexpected loadManifest(/.next/server/preview-props.json)` on the first request. Next 16 reads that file. `@opennextjs/cloudflare@1.20.11` (which depends on `@opennextjs/aws@4.1.10`) inlines `*-manifest.json` and throws for every other manifest. `preview-props.json` does not match that glob.
+Webpack gets OpenNext through the compile. The Worker still threw `Unexpected loadManifest(/.next/server/preview-props.json)` on the first request. Next 16 reads that file. `@opennextjs/cloudflare@1.20.11` (which depends on `@opennextjs/aws@4.1.10`) inlined `*-manifest.json` and threw for every other manifest. `preview-props.json` did not match that glob.
 
-`scripts/worker-build/inline-preview-props.mjs` inserts one return for that path into `.open-next/server-functions/default/handler.mjs` after the OpenNext build. The script refuses to run if those two packages are not the pinned versions, because the throw text is not a public API. `pnpm build:worker` is the command that runs the OpenNext build and then that patch. `pnpm run deploy` and `pnpm preview` use it.
+`scripts/worker-build/inline-preview-props.mjs` inserts one return for that path into `.open-next/server-functions/default/handler.mjs` after the OpenNext build. Since `@opennextjs/cloudflare@1.20.20` (`@opennextjs/aws@4.2.2`) the generated handler already inlines `preview-props.json`, so the script finds its marker and leaves the file unchanged; it stays as a guard. It refuses to run if those two packages are not the pinned versions, because the handler text is not a public API. `pnpm build:worker` is the command that runs the OpenNext build and then that patch. `pnpm run deploy` and `pnpm preview` use it.
 
 ## Check
 
