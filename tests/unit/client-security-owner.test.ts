@@ -70,7 +70,7 @@ function fixture(
     secret: 'synthetic-owner-test-secret',
     config: {
       admin: {},
-      auth: { jwtOrder: ['Bearer', 'JWT', 'cookie'] },
+      auth: { jwtOrder: ['Bearer', 'JWT', 'cookie'], passwordHashIterations: 100000 },
       csrf: [],
       cookiePrefix: 'payload',
     },

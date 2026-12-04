@@ -65,7 +65,7 @@ OpenNext's generated `.open-next/worker.js` exports `fetch` only. `wrangler.json
 
 `JOBS_INTERNAL_SECRET` is not a var in `wrangler.jsonc`. A var would block `wrangler secret put` under the same name, and the value would be committed. Set it with `wrangler secret put JOBS_INTERNAL_SECRET`. `.env.example` has a placeholder for local use only. In production the route refuses a secret that is missing, equal to that placeholder, or shorter than 32 characters. It logs that once and skips the run, so the cron does not throw every five minutes. A queue batch in that state is acknowledged and left `PENDING` for a later cron, instead of being retried until it hits the dead-letter queue. The comparison is constant-time. The host check remains the primary guard: a public request is 404 even with the right secret.
 
-`pnpm build:worker` depends on `@opennextjs/cloudflare@1.20.11` (which depends on `@opennextjs/aws@4.1.10`). The host-header patch looks for one assignment in the generated OpenNext middleware. That string is not a public API. A bump can make the build throw or ship a Worker that 404s the internal route. Re-run `tests/int/jobs-worker-build.int.spec.ts` after changing it. The cron described above is active. The queue block stays commented until real queues exist.
+`pnpm build:worker` depends on `@opennextjs/cloudflare@1.20.20` (which depends on `@opennextjs/aws@4.2.2`). The host-header patch looks for one assignment in the generated OpenNext middleware. That string is not a public API. A bump can make the build throw or ship a Worker that 404s the internal route. Re-run `tests/int/jobs-worker-build.int.spec.ts` after changing it. The cron described above is active. The queue block stays commented until real queues exist.
 
 ## Local checks
 

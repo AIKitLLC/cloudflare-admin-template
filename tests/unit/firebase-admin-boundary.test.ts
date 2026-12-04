@@ -12,7 +12,7 @@ function fixture() {
     secret,
     config: {
       admin: {},
-      auth: { jwtOrder: ['Bearer', 'JWT', 'cookie'] },
+      auth: { jwtOrder: ['Bearer', 'JWT', 'cookie'], passwordHashIterations: 100000 },
       csrf: ['https://admin.example'],
       cookiePrefix: 'payload',
     },
