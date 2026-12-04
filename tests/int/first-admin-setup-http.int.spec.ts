@@ -6,6 +6,8 @@ import { join } from 'node:path'
 import type { PlatformProxy } from 'wrangler'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { FIRST_ADMIN_SETUP_KEY, SETUP_CLAIM_TTL_MS } from '@/auth/first-admin-setup'
+
 // First-run admin setup end to end: a `next dev` server on its own empty D1/R2 state, so
 // the `users` table starts empty, unlike the shared integration database.
 const PORT = 3467
@@ -248,8 +250,17 @@ describe('first-run admin setup over HTTP', () => {
     expect(succeeded, detail).toBeLessThanOrEqual(1)
     expect(await count('SELECT count(*) AS n FROM users'), detail).toBe(succeeded)
     if (succeeded === 0) {
-      // #76: this retry failed once on CI, with nothing in the message to say why. Its own output and
-      // the setup row now go in the failure.
+      // #76: both CLI processes can fail after leaving a live setup claim (a local D1 internal
+      // error during cleanup is one case). Recovery only takes over a stale claim, whose TTL is
+      // two minutes, so an immediate retry would get 409. Both children have already exited, so
+      // age the abandoned claim and then retry.
+      await db()
+        .prepare(
+          `UPDATE setup_state SET claimed_at = claimed_at - ?1
+           WHERE singleton = ?2 AND claim_token IS NOT NULL`,
+        )
+        .bind(SETUP_CLAIM_TTL_MS + 1000, FIRST_ADMIN_SETUP_KEY)
+        .run()
       const retry = await adminCreate('cli-retry@example.com')
       const state = await db()
         .prepare('SELECT claim_token, claimed_at, completed_at FROM setup_state')
