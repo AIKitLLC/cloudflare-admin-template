@@ -1,10 +1,10 @@
 # Status
 
-Last updated: 2026-10-26.
+Last updated: 2026-12-05.
 
 Update this file in the same pull request as the change it describes. A pull request that leaves it stale is not ready for review.
 
-The snapshot below is from `gh issue list`, `gh pr list`, and `git log` on `AIKitLLC/cloudflare-admin-template` on 2026-10-26 [CT](https://en.wikipedia.org/wiki/Central_Time_Zone). `main` is `43fa610`. Acronyms are defined in [Acronyms](#acronyms) at the end of this file.
+The snapshot below is from `gh issue list`, `gh pr list`, and `git log` on `AIKitLLC/cloudflare-admin-template` on 2026-10-26 [CT](https://en.wikipedia.org/wiki/Central_Time_Zone). `main` is `43fa610`. Date refreshed 2026-12-05 with the styles.css rgb fix for #96; `main` at that point is `9cd52ef`. Acronyms are defined in [Acronyms](#acronyms) at the end of this file.
 
 ## What is on `main`
 
