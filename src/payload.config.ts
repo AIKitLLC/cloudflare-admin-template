@@ -184,6 +184,10 @@ export default buildConfig({
       },
     },
   },
+  // Payload 3.94 hashes new passwords with PBKDF2 and defaults to 600,000 iterations. The Workers
+  // runtime rejects more than 100,000, so the count is pinned to the largest supported value.
+  // Stored hashes with another count are rehashed on the user's next successful sign-in.
+  auth: { passwordHashIterations: 100000 },
   collections: ensureRbacCoverage(collections),
   endpoints: [matrixEndpoint, grantEndpoint],
   graphQL: {
