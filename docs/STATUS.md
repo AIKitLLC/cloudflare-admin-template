@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-10-26.
+Last updated: 2026-12-04 for the #97 test-only status; the detailed snapshot below remains from 2026-10-26.
 
 Update this file in the same pull request as the change it describes. A pull request that leaves it stale is not ready for review.
 
@@ -56,6 +56,7 @@ The snapshot below is from `gh issue list`, `gh pr list`, and `git log` on `AIKi
 | Pull request | Title | Issue | Base | State |
 | --- | --- | --- | --- | --- |
 | #80 | fix: scope slugs, cross-organization branch parents, self-delete audit, early setup retry, Media size limit | #68–#72 (refs #76) | `main` | Draft |
+| This PR | test: audit diff helper coverage | #97 | `main` | Draft |
 | This change | feat: Nexus CRM as its own Worker behind a service binding | #44 (refs) | `main` | Draft |
 
 #11–#15, #18, and #19 were closed as superseded by #29. #20 (plugin split, base `integration/admin-stack`) was closed on 2026-10-23; that work is on hold.
@@ -103,6 +104,7 @@ Labels exist (`type:*`, `area:*`, `status:*`, `priority:*`). No milestones exist
 | #76 | Flaky integration test: first-admin setup recovery retry | `bug` | #80 adds diagnostics only |
 | #40 | Deploy-button inputs and isolated demo rollout | — | #41 (merged). Stays open until a demo deploy and sign-in check succeed and the demo URL is recorded. |
 | #44 | nexus-crm as a vertical plugin for the admin template | `type:feature`, `area:admin`, `status:ready`, `priority:p1` | This change: ADR 0001 (accepted 2026-10-26), organizations as workspaces, the app under `/nexus`, MCP at `/api/nexus/mcp`. Open: CI for the `nexus` project, cutover runbook. |
+| #97 | test: unit tests for audit diff helpers | `type:test` (from issue) | This PR adds focused `redactValue` and `stableStringify` coverage. |
 
 Closed on 2026-10-17 as resolved by #29 (`0180b63`): #1 (RBAC and permission matrix), #2 (row-level scope), #3 (audit trail), and #9 (system parameters). Closed by #31: #34. Closed by #33: #35 and #36. Closed by #32: #37. Closed by #39: #38. Closed by #50: #47. Closed by #51: #45. Closed by #52: #46. Closed by #55: #54. Closed by #57: #53. #41 (merged) refs #40 but does not close it.
 
