@@ -1,10 +1,10 @@
 # Status
 
-Last updated: 2026-12-04.
+Last updated: 2026-12-05.
 
-## This pull request (2026-12-04)
+## This pull request (2026-12-05)
 
-Vendors the red-team doctrine at `third_party/redteam-doctrine/` from source commit `005aa7207445cc98a2c29428a137629681d304b4` (doctrine 0.1.0-draft) and adds a pointer in `AGENTS.md`. Does not add a blocking doctrine workflow and does not change `.github/workflows/architecture.yml`. The historical tables below remain snapshots from their original dates and are not refreshed here.
+Replaces the in-tree review-doctrine copy with a pointer in `AGENTS.md` to the public ArcadeAttest repository, pinned at commit `1ee3049faa6b3b6dfc5f5cf1cab5ad0d32006964`. Docs only: no workflow, trigger, or permission change. The historical tables below remain snapshots from their original dates and are not refreshed here.
 
 Update this file in the same pull request as the change it describes. A pull request that leaves it stale is not ready for review.
 

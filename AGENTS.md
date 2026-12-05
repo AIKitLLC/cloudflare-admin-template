@@ -73,6 +73,8 @@ TypeScript is a supported arcade-agent language (Java, Python, C, TypeScript/JS,
 
 The job is report-only: `continue-on-error: true`, runner `ubuntu-24.04`, and read-only `contents` permission. It posts no comment and uploads no artifacts, so it does not need a write token. The report is the Actions log. A failed analysis does not block the pull request; the job adds a warning annotation so the failure is visible on the pull request. The workflow sets `permissions: {}` and grants `contents: read` only on the job.
 
-## Red-team doctrine
+## Review doctrine
 
-Pull-request review follows the red-team doctrine vendored at `third_party/redteam-doctrine/` (source commit `005aa7207445cc98a2c29428a137629681d304b4`, doctrine 0.1.0-draft). The verdict is `pass`, `warn`, or `block`. Every claim must map to evidence: a test name, an artifact field, or a commit SHA. Agents may open pull requests; they never merge. The owner merges. This repository does not run a blocking doctrine workflow.
+Pull-request review follows the public ArcadeAttest review loop (https://github.com/arcade-red-team/arcade-attest, MIT License, Copyright (c) 2026 Tony Nguyen), pinned at commit `1ee3049faa6b3b6dfc5f5cf1cab5ad0d32006964`. The analyzer is arcade-agent (https://github.com/arcade-agent/arcade-agent, MIT License, Copyright (c) 2026 Duc Le), installed from the hash-locked `.github/arcade-agent/requirements.txt` (`arcade-agent[languages]==0.4.1`).
+
+The verdict is `pass`, `warn`, or `block`. Every claim must map to evidence: a test name, an artifact field, or a commit SHA. No LLM judge. Agents may open pull requests; they never merge. The owner merges. This repository does not run a blocking doctrine workflow and does not use ArcadeAttest's on-chain or EAS features.
