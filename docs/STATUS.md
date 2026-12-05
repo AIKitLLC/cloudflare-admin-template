@@ -1,6 +1,12 @@
 # Status
 
-Last updated: 2026-12-05.
+Last updated: 2026-12-06.
+
+2026-12-06: Replaces invalid rgb(1000, 1000, 1000) values in styles.css with valid values.
+
+## This pull request (2026-12-05)
+
+Replaces the in-tree review-doctrine copy with a pointer in `AGENTS.md` to the public ArcadeAttest repository, pinned at commit `1ee3049faa6b3b6dfc5f5cf1cab5ad0d32006964`. Docs only: no workflow, trigger, or permission change. The historical tables below remain snapshots from their original dates and are not refreshed here.
 
 Update this file in the same pull request as the change it describes. A pull request that leaves it stale is not ready for review.
 
