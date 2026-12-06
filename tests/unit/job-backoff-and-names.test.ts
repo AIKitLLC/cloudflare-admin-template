@@ -51,7 +51,11 @@ test('isWellFormedJobName rejects empty segments and trailing dot', () => {
   assert.equal(isWellFormedJobName('.a'), false)
 })
 
-test('isWellFormedJobName rejects spaces and names longer than 80 chars', () => {
+test('isWellFormedJobName rejects spaces', () => {
   assert.equal(isWellFormedJobName('has space.dot'), false)
-  assert.equal(isWellFormedJobName('a'.repeat(81) + '.b'), false)
+})
+
+test('isWellFormedJobName accepts 80 characters and rejects 81', () => {
+  assert.equal(isWellFormedJobName('a'.repeat(78) + '.b'), true)
+  assert.equal(isWellFormedJobName('a'.repeat(79) + '.b'), false)
 })
