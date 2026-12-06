@@ -46,11 +46,11 @@ pnpm typecheck && pnpm lint && pnpm test:unit
 ## Security
 
 - Never commit secrets, credentials, tokens or real data - not in code, tests, logs, fixtures or PR artifacts. Unit tests for log redaction live in `tests/unit/e2e-log-redaction.test.ts`.
-- If you find a vulnerability, report it privately (see the security policy in the README) rather than in a public issue or pull request.
+- If you find a vulnerability, contact the maintainers privately rather than posting details in a public issue or pull request.
 
 ## Adding a collection
 
-Wrap new collections with `withRbac` so they join the permission matrix - see [Adding Custom Service Collections](README.md#adding-custom-service-collections) in the README. Startup sync creates the `create`, `read`, `update`, `delete` and `export` permissions automatically.
+Wrap new collections with `withRbac` so they join the permission matrix - see [Adding Custom Service Collections](README.md#-adding-custom-service-collections) in the README. Startup sync creates the `create`, `read`, `update`, `delete` and `export` permissions automatically.
 
 ## Labels
 
