@@ -6,7 +6,7 @@ const MAX_KEYS = 40
 const MAX_ARRAY = 40
 
 const SECRET_ASSIGNMENT =
-  /\b(password|passwd|secret|token|api[_-]?key|authorization|cookie|session|credential)\b\s*[:=]\s*\S+/gi
+  /\b(password|passwd|secret|token|api[_-]?key|authorization|cookie|session|credential)\b\s*[:=]\s*(?:(?:bearer|basic)\s+)?\S+/gi
 
 export function redactText(value: string): string {
   return value

@@ -76,7 +76,8 @@ test('redactText masks key=value assignments and Bearer tokens, leaving plain te
     ['password=hunter2', 'password=[redacted]'],
     ['token: abc', 'token=[redacted]'],
     ['Bearer abc.def', 'Bearer [redacted]'],
-    ['Authorization: Bearer xyz', 'Authorization=[redacted] xyz'],
+    ['Authorization: Bearer xyz', 'Authorization=[redacted]'],
+    ['Authorization: Basic dXNlcjpwYXNz', 'Authorization=[redacted]'],
     ['api-key=somekey', 'api-key=[redacted]'],
     ['api_key: hunter2', 'api_key=[redacted]'],
     // Word boundaries protect camelCase words that merely contain a secret
