@@ -16,19 +16,19 @@ type AccessInvoker = (
 ) => Promise<unknown>
 
 /**
- * Payload 3.91 calls collection access with two shapes. The permission-payload
+ * Payload 3.94 calls collection access with two shapes. The permission-payload
  * shortcut treats exactly `{ id, collectionConfig, data, req }` as a permission
  * prop and every other shape as a query. An upgrade that changes either call
- * would flip that shortcut, so this test is pinned to 3.91.0 and invokes the
+ * would flip that shortcut, so this test is pinned to 3.94.2 and invokes the
  * real functions.
  */
-describe('Payload 3.91.0 access call shapes', () => {
+describe('Payload 3.94.2 access call shapes', () => {
   it('keeps executeAccess and getEntityPermissions on the shapes this branch expects', async () => {
     const payloadRoot = dirname(dirname(require.resolve('payload')))
     const payloadPackage = JSON.parse(readFileSync(join(payloadRoot, 'package.json'), 'utf8')) as {
       version: string
     }
-    expect(payloadPackage.version).toBe('3.91.0')
+    expect(payloadPackage.version).toBe('3.94.2')
     const { executeAccess } = (await import(
       pathToFileURL(join(payloadRoot, 'dist/auth/executeAccess.js')).href
     )) as { executeAccess: AccessInvoker }

@@ -8,6 +8,9 @@ initOpenNextCloudflareForDev({ remoteBindings: false })
 const nextConfig: NextConfig = {
   // Integration tests start `next dev`; keep it from writing AGENTS.md.
   agentRules: false,
+  // Next.js 16.5 also appends upgrade reminders to AGENTS.md on `next dev` and `next build`.
+  // AGENTS.md is maintained by hand here, so keep the CLI from rewriting it.
+  experimental: { agentUpgrade: false },
   // OpenNext packages the traced standalone server into the Worker bundle.
   output: 'standalone',
   images: {
