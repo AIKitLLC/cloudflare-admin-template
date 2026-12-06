@@ -438,3 +438,8 @@ verification limits.
 ## 📄 License
 
 MIT © [AI Kit LLC](https://github.com/AIKitLLC)
+
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the checks to run before opening a pull request, and how to add a collection.
