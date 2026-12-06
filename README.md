@@ -21,6 +21,94 @@ Designed as an extensible starter kit for building custom back-office portals, i
 
 ---
 
+## ✨ Features
+
+Everything below is implemented in this repository. Each item links to the document or source directory that holds the detail.
+
+### Admin panel and content
+
+- **Payload admin panel** at `/admin`, with REST at `/api/{collection}`, GraphQL at `/api/graphql` and the GraphQL playground route at `/api/graphql-playground` (Payload's default is to disable the playground in production, and this template does not override it). The rich-text editor is Lexical.
+- **Public homepage** at `/` (`src/app/(frontend)`). It shows the signed-in user's email and links to the admin panel. It is a placeholder to replace with your own site.
+- **Users** (`users`): email and password sign-in, a 12 to 256 character password policy on setup, create, update and reset, per-account lockout (5 failed sign-ins lock the account for 10 minutes), and 60-minute reset tokens. A user can edit their own email and password but not their roles or scope.
+- **Media** (`media`): uploads stored in Cloudflare R2, a required `alt` text, a 5 MB limit per file (larger uploads answer 413), public read for file URLs, and no crop or focal point (Workers has no `sharp`).
+
+### Access control and data protection
+
+- **First-run admin setup**: a web screen at `/admin` or `pnpm admin:create`. A single-row claim makes concurrent attempts create exactly one admin, and an interrupted setup is finished by the next attempt. See [docs/admin-access.md](docs/admin-access.md).
+- **Role-based access control** with a **permission matrix** at `/admin/permission-matrix`. Roles, permissions and grants live in D1. Every collection wrapped in `withRbac` gets `create`, `read`, `update`, `delete` and `export` permissions plus per-field read and write permissions. Default is deny. The `super-admin` role bypasses the matrix and cannot be removed or demoted. See [docs/rbac.md](docs/rbac.md).
+- **CSV export** at `GET /api/{collection}/export` for `withRbac` collections. It needs the `export` permission, goes through normal read and field access, and is capped at 2000 rows.
+- **Organizational row scope**: organizations, branches and data classes form trees, users are assigned to nodes, and reads, updates, deletes and exports on a scoped collection are limited to that scope. `records` is the shipped example collection. See [docs/row-scope.md](docs/row-scope.md).
+- **Audit trail**: an append-only, field-level history (`audit-logs`) of create, update and delete on `users`, `media`, `system-parameters` and `jobs`, with secrets stored as `[REDACTED]`. Opt another collection in with `withAuditTrail`. See [src/audit/README.md](src/audit/README.md).
+- **Sign-in throttling**: a per-IP limit stored in D1 for sign-in, forgot-password, reset-password, refresh-token and first-run setup, answering 429 over the limit. Cloudflare Access in front of `/admin` and `/api/users/*` is required in production, and a Cloudflare WAF rate-limit rule is recommended in addition. See [docs/admin-access.md](docs/admin-access.md#auth-request-throttling).
+
+### Operations
+
+- **System parameters** (`system-parameters`): typed operational settings (`string`, `number`, `boolean`, `json`) that an administrator changes without a deploy, read from server code with `getParameter`. Secret-like keys are refused, a `sensitive` flag masks a value on every API surface, and an optional `SYSTEM_PARAMETERS_KV` namespace caches reads. This is not a secret store. See [docs/system-parameters.md](docs/system-parameters.md).
+- **Background jobs** (`jobs`): a registered-name job registry (`defineJob`), at-least-once delivery with leases, retries and backoff, an admin **Job Monitor** at `/admin/job-monitor`, and trigger and retry endpoints. A cron runs every five minutes; a Cloudflare Queue is optional. `system.ping` is the only shipped job. See [docs/jobs.md](docs/jobs.md).
+
+### Integrations
+
+- **Firebase native-client API**: `GET /api/client/v1/me` verifies a Firebase App Check token and an anonymous-auth ID token and returns the verified principal. It is the example for building client routes, and it is separate from admin sessions. See [docs/firebase-client-auth.md](docs/firebase-client-auth.md).
+- **Client security settings** at `/admin/client-security` (owner only): versioned Firebase trust settings and per-UID, per-IP and global quotas, with audited revisions and rollback, through `GET` and `POST /api/admin/client-security`. Disabled by default. A separate owner role (`owner`, `admin`, `editor` on `users.role`) guards it.
+- **Optional CRM bridge** (`NEXUS` service binding): when a separately deployed CRM Worker is bound, the template serves it at `/nexus` and `/api/nexus/*` behind the admin session and the `nexus:read`, `nexus:write` and `nexus:admin` permissions. Without the binding, nothing is registered. The CRM Worker is not part of this repository. See [docs/adr/0001-nexus-crm-service-binding.md](docs/adr/0001-nexus-crm-service-binding.md).
+
+### Platform and tooling
+
+- **Cloudflare Workers runtime** through OpenNext, with a custom Worker entry (`custom-worker.ts`) that adds the `queue` and `scheduled` handlers. D1 migrations are bundled and applied on connect in production. Production logs are one JSON object per line.
+- **Deploy to Cloudflare button** and a deploy script that migrates D1 and then deploys. See [docs/demo-deployment.md](docs/demo-deployment.md).
+- **Tests**: Node test runner unit tests (including a module-boundary test), Vitest integration tests on an isolated local D1 and R2, and Playwright end-to-end tests on the built Worker. `pnpm ci:local` runs the CI checks locally.
+- **CI** (`.github/workflows`): `ci` runs `verify` (typecheck, lint, unit, integration, build, Worker bundle) and `e2e`; `architecture` runs a report-only architecture analysis. Workflows use read-only permissions and pinned actions.
+
+For how these pieces fit together, read [docs/DESIGN.md](docs/DESIGN.md). For the module-by-module map, read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+---
+
+## ⚙️ Configuration and bindings
+
+Values come from `wrangler.jsonc`, Worker secrets, and the local `.env` file (`.env.example` lists them).
+
+| Name                                                                                            | Kind                    | Required   | Purpose                                                                                                                                   |
+| ----------------------------------------------------------------------------------------------- | ----------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `D1`                                                                                            | D1 binding              | Yes        | Database for every collection, the permission matrix, audit logs and job rows. Set `database_id` and `database_name` in `wrangler.jsonc`. |
+| `R2`                                                                                            | R2 binding              | Yes        | Bucket for `media` uploads.                                                                                                               |
+| `ASSETS`                                                                                        | Assets binding          | Yes        | OpenNext static assets from `.open-next/assets`.                                                                                          |
+| `PAYLOAD_SECRET`                                                                                | Secret                  | Yes        | Signs sessions and tokens. `openssl rand -hex 32`, then `wrangler secret put PAYLOAD_SECRET`.                                             |
+| `PAYLOAD_PUBLIC_SERVER_URL`                                                                     | Variable                | Production | Exact HTTPS origin of the Worker, no path. Production startup throws without it. Used for cookies, CSRF and media URLs.                   |
+| `PAYLOAD_ALLOWED_ORIGINS`                                                                       | Variable                | No         | Extra comma-separated browser origins for CORS and CSRF.                                                                                  |
+| `JOBS_INTERNAL_SECRET`                                                                          | Secret                  | Production | At least 32 characters. Authenticates the internal jobs route. Never a `vars` entry.                                                      |
+| `FIREBASE_CLIENT_ENABLED`, `FIREBASE_PROJECT_ID`, `FIREBASE_PROJECT_NUMBER`, `FIREBASE_APP_IDS` | Variables               | No         | Standalone verifier inputs, `false` and empty by default. Managed client routes read the owner-reviewed settings from D1.                 |
+| `PAYLOAD_LOG_LEVEL`                                                                             | Variable                | No         | Log level for the production JSON logger (default `info`).                                                                                |
+| `JOBS_DELIVERY`, `JOBS_AUTORUN`                                                                 | Variables               | No         | Force `inline` or `queue` job delivery, or turn the in-process autorun on or off. Mainly for local use.                                   |
+| `JOB_QUEUE`                                                                                     | Queue producer          | No         | Optional. Commented out in `wrangler.jsonc` until the queues exist. Without it, the cron runs due jobs.                                   |
+| `SYSTEM_PARAMETERS_KV`                                                                          | KV binding              | No         | Optional cache for system parameters. Commented out until a namespace exists.                                                             |
+| `NEXUS`, `NEXUS_BRIDGE_SECRET`                                                                  | Service binding, secret | No         | Optional CRM bridge. Set the same secret on both Workers.                                                                                 |
+| `NEXT_INC_CACHE_R2_BUCKET`                                                                      | R2 binding              | No         | Optional OpenNext incremental cache, shown commented out in `wrangler.jsonc`.                                                             |
+| Cron `*/5 * * * *`                                                                              | Trigger                 | Active     | Reaps expired job leases and runs due jobs. Active as soon as the Worker is deployed.                                                     |
+| `CLOUDFLARE_ENV`                                                                                | Shell variable          | No         | Selects a Wrangler environment for `pnpm run deploy` and `pnpm preview` (for example `staging`).                                          |
+
+Compatibility flags are `nodejs_compat` and `global_fetch_strictly_public`. The Worker name `my-app` and the D1 and R2 names in `wrangler.jsonc` are placeholders to replace.
+
+---
+
+## 🧰 Scripts
+
+| Script                                                          | What it does                                                              |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `pnpm dev`                                                      | Next.js dev server with local D1 and R2 bindings.                         |
+| `pnpm build`                                                    | `next build --webpack` only.                                              |
+| `pnpm build:worker`                                             | OpenNext Worker bundle (`.open-next/worker.js`).                          |
+| `pnpm preview`                                                  | Build the Worker and run OpenNext preview.                                |
+| `pnpm run deploy`                                               | Apply D1 migrations, `PRAGMA optimize`, then build and deploy the Worker. |
+| `pnpm admin:create`                                             | Create the first admin from the command line.                             |
+| `pnpm payload ...`                                              | Payload CLI (`migrate`, `migrate:create`, and others).                    |
+| `pnpm generate:types`                                           | Regenerate `cloudflare-env.d.ts` and `src/payload-types.ts`.              |
+| `pnpm generate:importmap`                                       | Regenerate the admin import map.                                          |
+| `pnpm typecheck`, `pnpm lint`                                   | TypeScript and ESLint checks.                                             |
+| `pnpm test`, `pnpm test:unit`, `pnpm test:int`, `pnpm test:e2e` | Test suites. See [Testing](#-testing).                                    |
+| `pnpm ci:local`                                                 | Every CI check, locally, without secrets.                                 |
+
+---
+
 ## 🚀 Quick Start
 
 ### 1. Prerequisites
@@ -77,22 +165,28 @@ See [First admin and admin access](#first-admin-and-admin-access).
 
 ```text
 ├── src/
-│   ├── app/                 # Next.js App Router (Admin & API endpoints)
+│   ├── app/                 # Next.js App Router: (frontend) homepage, (payload) admin and REST/GraphQL,
+│   │                        #   api/client, api/admin, api/nexus, nexus, jobs-worker routes
 │   ├── access/              # RBAC decision pipeline and collection/field helpers
 │   ├── audit/               # Opt-in field-level audit trail (see src/audit/README.md)
-│   ├── auth/                # Firebase client auth, first-admin setup, login throttle
+│   ├── auth/                # Firebase client auth, first-admin setup, login throttle, password policy
 │   ├── client-security/     # Firebase trust settings, rate limits, admin view
+│   ├── config/              # Public server URL resolution and the test runtime switch
 │   ├── scope/               # Organizational row scope, hierarchy, and assignment guards
 │   ├── system-parameters/   # Typed system parameters and getParameter
 │   ├── jobs/                # Typed background jobs, runner, and monitor (jobs/admin)
-│   ├── collections/         # Payload Collection definitions
-│   │   ├── Users.ts         # User authentication collection
-│   │   └── Media.ts         # Asset upload collection (R2)
+│   ├── nexus/               # Optional CRM bridge: identity header, permissions, workspaces
+│   ├── collections/         # Users, Media, and hidden support tables (client security, login throttle, setup state)
 │   ├── rbac/                # Roles, permissions, seeding, matrix API, and matrix admin view (rbac/admin)
-│   ├── migrations/          # D1 database migrations
-│   ├── payload.config.ts    # Main Payload CMS configuration & bindings
+│   ├── migrations/          # D1 database migrations and their schema snapshots
+│   ├── types/               # Ambient type declarations
+│   ├── payload.config.ts    # Main Payload CMS configuration and bindings
 │   └── payload-types.ts     # Auto-generated TypeScript types
-├── tests/                   # Unit, integration, and E2E test suites (unit includes the module boundary test)
+├── tests/                   # unit, int (integration), e2e (Playwright), and shared helpers
+├── scripts/                 # ci-local.sh, worker-build, e2e helpers, first-admin and QA scripts
+├── docs/                    # Feature docs, DESIGN.md, ARCHITECTURE.md, and ADRs
+├── .github/workflows/       # ci.yml (verify, e2e) and architecture.yml (report-only)
+├── custom-worker.ts         # Worker entry: fetch, queue and scheduled handlers
 ├── wrangler.jsonc           # Cloudflare Workers, D1 & R2 configuration
 ├── open-next.config.ts      # OpenNext build adapter configuration
 └── package.json
@@ -333,12 +427,14 @@ verification limits.
 
 ---
 
-## 📄 License
-
-MIT © [AI Kit LLC](https://github.com/AIKitLLC)
-
 ## Audit trail
 
 `Users` and `Media` record an append-only, field-level audit row on create, update, and delete. Opt another collection in with `withAuditTrail` from `src/audit`. Passwords, tokens, hashes, salts, sessions, and similar secrets are stored as `[REDACTED]`. A failed audit write is counted, logged, and does not fail the user's change.
 
 `untrustedClientIp` is personal data visible to anyone who can read the trail. Reads use the `audit-logs:read` grant. Full access still passes. The collection is not wrapped in `withRbac`, so create, update, delete, and export are not matrix cells. The D1 migration `src/migrations/20261010_080422_audit_logs.ts` creates only `audit_logs` and `audit_logs_changes`. It does not create `payload_kv`. See [src/audit/README.md](src/audit/README.md).
+
+---
+
+## 📄 License
+
+MIT © [AI Kit LLC](https://github.com/AIKitLLC)
