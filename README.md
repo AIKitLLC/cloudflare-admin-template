@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: b5b21663aa88453c8be19336d0e2473944dae136)
 # Cloudflare Service Admin Template
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/AIKitLLC/cloudflare-admin-template)
