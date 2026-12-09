@@ -175,7 +175,7 @@ See [First admin and admin access](#first-admin-and-admin-access).
 │   ├── scope/               # Organizational row scope, hierarchy, and assignment guards
 │   ├── system-parameters/   # Typed system parameters and getParameter
 │   ├── jobs/                # Typed background jobs, runner, and monitor (jobs/admin)
-│   ├── nexus/               # Optional CRM bridge: identity header, permissions, workspaces
+│   ├── nexus/               # Optional CRM bridge: identity header, routing, permissions, workspaces, admin UI
 │   ├── collections/         # Users, Media, and hidden support tables (client security, login throttle, setup state)
 │   ├── rbac/                # Roles, permissions, seeding, matrix API, and matrix admin view (rbac/admin)
 │   ├── migrations/          # D1 database migrations and their schema snapshots
