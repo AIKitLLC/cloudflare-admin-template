@@ -45,7 +45,7 @@ The current map and the target boundaries are in `docs/ARCHITECTURE.md`. Ponytai
 1. Every change has a GitHub issue before the code. Search open issues first and do not file a duplicate.
 2. The pull request body contains `Closes #N`.
 3. Update `docs/STATUS.md` in the same pull request. The date at the top changes with the snapshot.
-4. Do not merge without Tony's approval. A draft pull request is the default.
+4. Do not merge without Tony's approval. Never leave a pull request in draft; when ending a session, every pull request must be ready for review or closed.
 5. Do not deploy. Do not run `wrangler login`, `wrangler secret put`, `wrangler d1`, `wrangler r2`, or any other command against a Cloudflare account. Do not read, write, or invent secrets. Do not add a paid service, including a Workers paid plan.
 6. Do not edit files owned by open pull requests #11, #12, #13, #14, or #15. Add new files when a change would collide with them.
 
