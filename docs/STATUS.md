@@ -1,6 +1,8 @@
 # Status
 
-Last updated: 2026-12-06.
+Last updated: 2026-12-15.
+
+2026-12-15: Removed the draft pull request default from `AGENTS.md` and `.cursor/rules/workflow.mdc` so every pull request ends a session Ready for review or Closed (#125).
 
 2026-12-06: Redacts `Authorization: Bearer <token>` and `Authorization: Basic <token>` credentials completely in `redactText` (#117); replaces invalid `rgb(1000, 1000, 1000)` values in `styles.css` (#96); adds direct unit tests for job redaction (#113).
 
